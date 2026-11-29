@@ -53,9 +53,15 @@ jobs:
           cd "$PROJECT_DIR"
 
           APP_BUILD_FILE="$PWD/app/build.gradle.kts"
+          MAIN_FILE="$PWD/app/src/main/java/ir/navid/crm/MainActivity.kt"
 
           if [ ! -f "$APP_BUILD_FILE" ]; then
             echo "App build file not found!"
+            exit 1
+          fi
+
+          if [ ! -f "$MAIN_FILE" ]; then
+            echo "MainActivity.kt not found!"
             exit 1
           fi
 
@@ -69,7 +75,17 @@ jobs:
                   targetCompatibility = JavaVersion.VERSION_17
               }
           }
+
+          dependencies {
+              implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+          }
           EOF
+
+          echo "Adding lifecycleScope import..."
+
+          if ! grep -q "import androidx.lifecycle.lifecycleScope" "$MAIN_FILE"; then
+            sed -i '1a import androidx.lifecycle.lifecycleScope' "$MAIN_FILE"
+          fi
 
           echo "Starting APK build..."
           gradle assembleDebug --stacktrace
