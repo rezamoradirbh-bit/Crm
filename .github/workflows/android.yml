@@ -40,11 +40,29 @@ jobs:
           mkdir project
           unzip NavidCRM-Android-Source.zip -d project
 
+      - name: Configure Java and Kotlin
+        run: |
+          APP_BUILD_FILE=$(find project -path '*/app/build.gradle.kts' -print -quit)
+
+          if [ -z "$APP_BUILD_FILE" ]; then
+            echo "App build.gradle.kts not found!"
+            exit 1
+          fi
+
+          echo "Found app build file: $APP_BUILD_FILE"
+
+          if grep -q 'VERSION_1_8' "$APP_BUILD_FILE"; then
+            sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$APP_BUILD_FILE"
+          fi
+
+          if grep -q 'jvmTarget.*1.8' "$APP_BUILD_FILE"; then
+            sed -i 's/"1.8"/"17"/g' "$APP_BUILD_FILE"
+          fi
+
+          cat "$APP_BUILD_FILE"
+
       - name: Build APK
         run: |
-          echo "Searching for Android project..."
-          find project \( -name settings.gradle -o -name settings.gradle.kts \)
-
           PROJECT_FILE=$(find project \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
 
           if [ -z "$PROJECT_FILE" ]; then
@@ -53,16 +71,16 @@ jobs:
           fi
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
+
           echo "Building from: $PROJECT_DIR"
+
           cd "$PROJECT_DIR"
 
-          echo "===== BUILD FILE ====="
-          cat build.gradle.kts
-
-          gradle assembleDebug
+          gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NavidCRM-APK
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
