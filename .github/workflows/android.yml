@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'NavidCRM_Android_Starter.zip'
+      - 'NavidCRM-Android-Source.zip'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir project
-          unzip NavidCRM_Android_Starter.zip -d project
+          unzip NavidCRM-Android-Source.zip -d project
 
       - name: Build APK
         working-directory: project
