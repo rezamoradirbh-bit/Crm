@@ -55,6 +55,8 @@ jobs:
 
           echo "Building from: $PROJECT_DIR"
           cd "$PROJECT_DIR"
+          echo "===== BUILD FILE ====="
+cat build.gradle.kts
           gradle assembleDebug
 
 
