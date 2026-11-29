@@ -40,25 +40,26 @@ jobs:
           mkdir project
           unzip NavidCRM-Android-Source.zip -d project
 
-      
       - name: Build APK
         run: |
           echo "Searching for Android project..."
-          find project -name settings.gradle -o -name settings.gradle.kts
+          find project \( -name settings.gradle -o -name settings.gradle.kts \)
 
-          PROJECT_DIR=$(dirname "$(find project \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          PROJECT_FILE=$(find project \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
 
-          if [ -z "$PROJECT_DIR" ]; then
+          if [ -z "$PROJECT_FILE" ]; then
             echo "Gradle project not found!"
             exit 1
           fi
 
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "Building from: $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          echo "===== BUILD FILE ====="
-cat build.gradle.kts
-          gradle assembleDebug
 
+          echo "===== BUILD FILE ====="
+          cat build.gradle.kts
+
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
